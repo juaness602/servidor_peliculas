@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Películas</title>
+</head>
+<body>
+
+<h1>Películas</h1>
+
+<input type="text" id="nombre" placeholder="Nombre película">
+<input type="number" id="estreno" placeholder="Año estreno">
+<button onclick="guardar()">Guardar</button>
+
+<h2>Lista</h2>
+<div id="lista"></div>
+
+<script>
+async function guardar() {
+  const nombre = document.getElementById('nombre').value;
+  const estreno = document.getElementById('estreno').value;
+
+  const id = Date.now(); // ID automático simple
+
+  await fetch('/pelicula', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ id, nombre, estreno })
+  });
+
+  cargar();
+}
+
+async function cargar() {
+  const res = await fetch('/peliculas');
+  const data = await res.json();
+
+  const lista = document.getElementById('lista');
+  lista.innerHTML = '';
+
+  for (let id in data) {
+    lista.innerHTML += `
+      <div>
+        <h3>${data[id].nombre}</h3>
+        <p>Año: ${data[id].estreno}</p>
+      </div>
+    `;
+  }
+}
+
+cargar();
+</script>
+
+</body>
+</html>
